@@ -38,3 +38,12 @@ This inlines `src/*.js` into the templates and writes the pages to `dist/`. Rebu
 <https://ai-sdc.github.io/sdc-process-assessment-tool/>, with `index.html` linking both pages. `dist/` is generated and not committed.
 
 Each page links to a feedback issue form (`.github/ISSUE_TEMPLATE/feedback.yml`).
+
+## Tests
+
+```
+npm ci
+npm test
+```
+
+The tests run in jsdom against the scripts in `src/` and also run in GitHub Actions on every push to `main` and on pull requests (`.github/workflows/tests.yml`).

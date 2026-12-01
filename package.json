@@ -1,0 +1,11 @@
+{
+  "name": "sdc-process-assessment-tool",
+  "private": true,
+  "description": "Static self-assessment pages for the StatBarn SDC ontology",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1"
+  }
+}
