@@ -68,7 +68,7 @@
           <option value="not_applicable" ${saved.status === "not_applicable" ? "selected" : ""}>Not applicable (explain below)</option>
         </select>
         <label for="note-${process.id}-${escapeHtml(id)}">Notes</label>
-        <textarea id="note-${process.id}-${escapeHtml(id)}" data-note-id="${escapeHtml(id)}" placeholder="Describe the procedure, evidence, or reason it is not applicable">${escapeHtml(saved.note)}</textarea>
+        <textarea id="note-${process.id}-${escapeHtml(id)}" data-note-id="${escapeHtml(id)}" placeholder="Describe the procedure, evidence, or reason it is not applicable. For example, your TRE may have a policy that either the likelihood, or the impact, of this risk is acceptably low for the data you hold. "">${escapeHtml(saved.note)}</textarea>
       </div>
     `;
   };
