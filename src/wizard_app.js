@@ -48,28 +48,66 @@
     "": "Not answered",
   };
 
+  // The first genuine (non-prefilled) answer to a check in any other statbarn.
+  const sharedAnswer = (statbarnName, key) => {
+    for (const other of statbarnNames) {
+      const candidate = answers[other].checks[key];
+      if (other !== statbarnName && candidate && candidate.status && !candidate.prefilled) {
+        return { from: other, status: candidate.status, note: candidate.note };
+      }
+    }
+    return null;
+  };
+
+  const isChanged = (saved) =>
+    Boolean(saved.prefilled) && (saved.status !== saved.base.status || saved.note !== saved.base.note);
+
+  const justificationBlock = (id, saved) => `
+        <div class="prefill-justification" data-justification-block ${isChanged(saved) ? "" : "hidden"}>
+          <label for="justification-${id}">Reasons for changing the pre-populated answer (required)</label>
+          <textarea id="justification-${id}" data-justification-key placeholder="Explain why this check is handled differently for this category.">${escapeHtml(saved.justification)}</textarea>
+          <p class="field-error" role="alert" data-justification-error ${saved.justification.trim() ? "hidden" : ""}>Please give reasons why your answer differs from the one given for ${escapeHtml(saved.base.from)}.</p>
+        </div>`;
+
   const renderCheck = (statbarnName, riskName, check) => {
     const key = checkKey(riskName, check.name);
-    const saved = answers[statbarnName].checks[key] || { status: "", note: "" };
+    let saved = answers[statbarnName].checks[key] || { status: "", note: "" };
+    if (!saved.status && !saved.prefilled) {
+      const shared = sharedAnswer(statbarnName, key);
+      if (shared) {
+        saved = {
+          status: shared.status,
+          note: shared.note,
+          prefilled: true,
+          base: shared,
+          justification: "",
+        };
+        answers[statbarnName].checks[key] = saved;
+      }
+    }
     const id = `${statbarnName}-${key}`.replace(/[^A-Za-z0-9_-]/g, "_");
     const evidence = check.entry.criteria?.length
       ? `<p><strong>Risk criteria:</strong> ${escapeHtml(check.entry.criteria.join(", "))}</p>` : "";
     const option = (value, text) =>
       `<option value="${value}" ${saved.status === value ? "selected" : ""}>${text}</option>`;
+    const prefillNotice = saved.prefilled ? `
+        <p class="prefill-notice" role="status"><strong>Answers pre-populated.</strong> These answers have been pre-populated from your response for this risk under <strong>${escapeHtml(saved.base.from)}</strong>, because the same check applies in the same way for every category. If your process handles it differently here, change the answer and explain why below.</p>` : "";
     return `
       <div class="assessment-check">
         <p class="check-label">Check</p>
         ${termDetails(check.name, check.entry)}
         ${evidence}
+        ${prefillNotice}
         <label for="status-${id}">Does your process perform this check for the risk of ${escapeHtml(riskName)}?</label>
         <select id="status-${id}" data-check-key="${escapeHtml(key)}">
           ${option("", "Choose a response")}
           ${option("covered", "Yes – this check is performed")}
-          ${option("gap", "No – not currently performed")}
+          <!-- ${option("gap", "No – not currently performed")} -->
           ${option("not_applicable", "Not applicable (explain below)")}
         </select>
         <label for="note-${id}">Notes</label>
-        <textarea id="note-${id}" data-note-key="${escapeHtml(key)}" placeholder="Describe the procedure, evidence, or why it is not applicable">${escapeHtml(saved.note)}</textarea>
+        <textarea id="note-${id}" data-note-key="${escapeHtml(key)}" placeholder="Describe the procedure, evidence, or why it is not applicable. For example, your TRE may have a policy that either the likelihood, or the impact, of this risk is acceptably low for the data you hold.">${escapeHtml(saved.note)}</textarea>
+        ${saved.prefilled ? justificationBlock(id, saved) : ""}
       </div>`;
   };
 
@@ -163,7 +201,7 @@
             <tbody>${rows.map((r) => `
               <tr class="${r.status === "gap" ? "is-gap" : ""}">
                 <td>${escapeHtml(r.risk.name)}</td><td>${escapeHtml(r.check.name)}</td>
-                <td>${escapeHtml(statusLabels[r.status])}</td><td>${escapeHtml(r.note)}</td>
+                <td>${escapeHtml(statusLabels[r.status])}</td><td>${escapeHtml(r.note)}${isChanged(r) ? `<br><em>Differs from ${escapeHtml(r.base.from)}. Justification: ${escapeHtml(r.justification || "missing")}</em>` : r.prefilled ? `<br><em>Pre-populated from ${escapeHtml(r.base.from)}.</em>` : ""}</td>
               </tr>`).join("")}</tbody></table>`
             : "<p>No checks listed in the ontology for this category; review manually.</p>"}
         </section>`;
@@ -203,6 +241,9 @@
           criteria: r.check.entry.criteria || [],
           status: r.status,
           note: r.note,
+          prefilled_from: r.prefilled ? r.base.from : null,
+          differs_from_prefilled: isChanged(r),
+          justification_for_change: isChanged(r) ? r.justification : null,
         })) : [],
       })),
     };
@@ -245,6 +286,12 @@
     else if (t.matches("[data-download]")) download();
   });
 
+  const refreshJustification = (container, saved) => {
+    if (!saved.prefilled || !container) return;
+    container.querySelector("[data-justification-block]").hidden = !isChanged(saved);
+    container.querySelector("[data-justification-error]").hidden = Boolean(saved.justification.trim());
+  };
+
   stage.addEventListener("change", (event) => {
     const t = event.target;
     const name = statbarnNames[step - 1];
@@ -256,6 +303,7 @@
       const saved = answers[name].checks[t.dataset.checkKey] || { status: "", note: "" };
       saved.status = t.value;
       answers[name].checks[t.dataset.checkKey] = saved;
+      refreshJustification(t.closest(".assessment-check"), saved);
     }
   });
 
@@ -266,6 +314,11 @@
       const saved = answers[name].checks[t.dataset.noteKey] || { status: "", note: "" };
       saved.note = t.value;
       answers[name].checks[t.dataset.noteKey] = saved;
+      refreshJustification(t.closest(".assessment-check"), saved);
+    } else if (name && t.matches("[data-justification-key]")) {
+      const saved = answers[name].checks[t.closest(".assessment-check").querySelector("[data-check-key]").dataset.checkKey];
+      saved.justification = t.value;
+      refreshJustification(t.closest(".assessment-check"), saved);
     }
   });
 

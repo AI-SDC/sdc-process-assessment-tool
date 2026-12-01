@@ -49,9 +49,45 @@
 
   const checkId = (riskName, checkName) => `${riskName}::${checkName}`;
 
+  // The first genuine (non-prefilled) answer to a check in any other activity.
+  const sharedAnswer = (process, id) => {
+    for (const other of processes) {
+      const candidate = other.checks[id];
+      if (other !== process && candidate && candidate.status && !candidate.prefilled) {
+        return { from: `manual activity ${other.id}`, status: candidate.status, note: candidate.note };
+      }
+    }
+    return null;
+  };
+
+  const isChanged = (saved) =>
+    Boolean(saved.prefilled) && (saved.status !== saved.base.status || saved.note !== saved.base.note);
+
+  const justificationBlock = (process, id, saved) => `
+        <div class="prefill-justification" data-justification-block ${isChanged(saved) ? "" : "hidden"}>
+          <label for="justification-${process.id}-${escapeHtml(id)}">Reasons for changing the pre-populated answer (required)</label>
+          <textarea id="justification-${process.id}-${escapeHtml(id)}" data-justification-id="${escapeHtml(id)}" placeholder="Explain why this check is handled differently for this activity.">${escapeHtml(saved.justification)}</textarea>
+          <p class="field-error" role="alert" data-justification-error ${saved.justification.trim() ? "hidden" : ""}>Please give reasons why your answer differs from the one given for ${escapeHtml(saved.base.from)}.</p>
+        </div>`;
+
+  const refreshJustification = (container, saved) => {
+    if (!saved.prefilled || !container) return;
+    container.querySelector("[data-justification-block]").hidden = !isChanged(saved);
+    container.querySelector("[data-justification-error]").hidden = Boolean(saved.justification.trim());
+  };
+
   const renderCheck = (process, riskName, checkName, check) => {
     const id = checkId(riskName, checkName);
-    const saved = process.checks[id] || { status: "", note: "" };
+    let saved = process.checks[id] || { status: "", note: "" };
+    if (!saved.status && !saved.prefilled) {
+      const shared = sharedAnswer(process, id);
+      if (shared) {
+        saved = { status: shared.status, note: shared.note, prefilled: true, base: shared, justification: "" };
+        process.checks[id] = saved;
+      }
+    }
+    const prefillNotice = saved.prefilled ? `
+        <p class="prefill-notice" role="status"><strong>Answers pre-populated.</strong> These answers have been copied from your response to the same check in <strong>${escapeHtml(saved.base.from)}</strong>, because the same check applies in the same way for every category. If your process handles it differently here, change the answer and explain why below.</p>` : "";
     const evidence = check.criteria?.length
       ? `<p><strong>Risk criteria:</strong> ${escapeHtml(check.criteria.join(", "))}</p>`
       : "";
@@ -60,15 +96,17 @@
         <p class="check-label">Check</p>
         ${termDetails(checkName, check)}
         ${evidence}
+        ${prefillNotice}
         <label for="status-${process.id}-${escapeHtml(id)}">Does your process perform this check for the risk of ${escapeHtml(riskName)}?</label>
         <select id="status-${process.id}-${escapeHtml(id)}" data-check-id="${escapeHtml(id)}">
           <option value="" ${saved.status === "" ? "selected" : ""}>Choose a response</option>
           <option value="covered" ${saved.status === "covered" ? "selected" : ""}>Yes – this check is performed</option>
-          <option value="gap" ${saved.status === "gap" ? "selected" : ""}>No – not currently performed</option>
+          <!-- <option value="gap" ${saved.status === "gap" ? "selected" : ""}>No – not currently performed</option> -->
           <option value="not_applicable" ${saved.status === "not_applicable" ? "selected" : ""}>Not applicable (explain below)</option>
         </select>
         <label for="note-${process.id}-${escapeHtml(id)}">Notes</label>
         <textarea id="note-${process.id}-${escapeHtml(id)}" data-note-id="${escapeHtml(id)}" placeholder="Describe the procedure, evidence, or reason it is not applicable. For example, your TRE may have a policy that either the likelihood, or the impact, of this risk is acceptably low for the data you hold. "">${escapeHtml(saved.note)}</textarea>
+        ${saved.prefilled ? justificationBlock(process, id, saved) : ""}
       </div>
     `;
   };
@@ -196,12 +234,18 @@
       const saved = process.checks[event.target.dataset.checkId] || { status: "", note: "" };
       saved.status = event.target.value;
       process.checks[event.target.dataset.checkId] = saved;
+      refreshJustification(event.target.closest(".assessment-check"), saved);
       updateProcessStatus(process, article);
       updateSummary();
     } else if (event.target.matches("[data-note-id]")) {
       const saved = process.checks[event.target.dataset.noteId] || { status: "", note: "" };
       saved.note = event.target.value;
       process.checks[event.target.dataset.noteId] = saved;
+      refreshJustification(event.target.closest(".assessment-check"), saved);
+    } else if (event.target.matches("[data-justification-id]")) {
+      const saved = process.checks[event.target.dataset.justificationId];
+      saved.justification = event.target.value;
+      refreshJustification(event.target.closest(".assessment-check"), saved);
     }
   };
 
@@ -226,7 +270,10 @@
               check: name,
               check_definition: entry.definition,
               criteria: entry.criteria || [],
-              ...(process.checks[checkId(riskName, name)] || { status: "", note: "" }),
+              ...(({ status, note }) => ({ status, note }))(process.checks[checkId(riskName, name)] || { status: "", note: "" }),
+              prefilled_from: process.checks[checkId(riskName, name)]?.prefilled ? process.checks[checkId(riskName, name)].base.from : null,
+              differs_from_prefilled: isChanged(process.checks[checkId(riskName, name)] || {}),
+              justification_for_change: isChanged(process.checks[checkId(riskName, name)] || {}) ? process.checks[checkId(riskName, name)].justification : null,
             })),
           ),
         };
