@@ -11,6 +11,19 @@
   }
   body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.5; margin: 0; }
   main { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  .brand-header { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-bottom: 1rem; }
+  .brand-header h1 { margin: 0; }
+  .supporting-organisations { flex: 0 0 auto; }
+  .supporting-organisations p { font-size: 0.8rem; margin: 0 0 0.25rem; }
+  .supporting-logos { display: flex; align-items: center; gap: 0.75rem; }
+  .supporting-logos img { width: 5rem; height: 4.25rem; object-fit: contain; }
+  @media (max-width: 36rem) {
+    .brand-header { align-items: flex-start; flex-direction: column; gap: 0.5rem; }
+    .supporting-logos img { height: 3.75rem; }
+  }
+  @media (prefers-color-scheme: dark) {
+    .supporting-logos img { background: #fff; border-radius: 0.25rem; padding: 0.25rem; }
+  }
   a { color: var(--primary); }
   .notice { border-left: 4px solid var(--primary); padding: 0.25rem 1rem; margin: 1rem 0; }
   #ontology-assessment .assessment-process { border: 1px solid var(--border); border-radius: 0.5rem; margin: 1rem 0; padding: 1rem; }
@@ -40,18 +53,41 @@
   .field-error[hidden], [data-justification-block][hidden] { display: none; }
   #ontology-error { color: #b00020; }
   .feedback { border-top: 1px solid var(--border); margin-top: 2rem; font-size: 0.9rem; }
+  @media print {
+    @page { margin: 15mm; }
+    :root { --border: #777; --primary: #000; --bg: #fff; --fg: #000; }
+    body { background: #fff; color: #000; font-size: 10pt; }
+    main { max-width: none; padding: 0; }
+    #add-process, #print-assessment, #download-assessment, [data-remove-process], .feedback { display: none !important; }
+    #ontology-assessment .assessment-process { border: 0; border-top: 1px solid #777; border-radius: 0; margin: 1rem 0; padding: 0.75rem 0; }
+    #ontology-assessment input, #ontology-assessment select, #ontology-assessment textarea {
+      background: transparent; color: #000; border: 0; border-bottom: 1px solid #777; border-radius: 0; padding: 0.1rem 0;
+    }
+    #ontology-assessment textarea { height: auto; min-height: 0; overflow: visible; }
+    #ontology-assessment .assessment-risk, #ontology-assessment .assessment-check { break-inside: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>Ontology alignment self-assessment</h1>
+  <header class="brand-header">
+    <h1>Ontology alignment self-assessment</h1>
+    <div class="supporting-organisations">
+      <p>Supported by</p>
+      <div class="supporting-logos">
+        <img src="logo_SACRO.png" alt="SACRO logo">
+        <img src="logo_SDC_REBOOT.png" alt="SDC Reboot Community logo">
+      </div>
+    </div>
+  </header>
   <p>Compare your manual statistical disclosure control processes with the
   <a href="https://www.w3id.org/statbarnsdc">StatBarn SDC ontology</a> as published at <a href="https://ai-sdc.github.io/statbarnsdc/statbarnsdc.rdf">ai-sdc.github.io/statbarnsdc</a>, which this page reads when it opens.
   For each activity, choose the closest analysis term, review its linked StatBarn category, risks and checks, and record how your process addresses each check.
   Click any term name to see its definition.</p>
   <div class="notice">
     <p>This is a guide for human assessment, not a certification or safety decision. Ontology links describe potential relationships and may not cover every local risk or procedure.
-    Everything you enter stays in this browser; nothing is sent to a server. Use the download button to save a JSON copy.</p>
+    Everything you enter stays in this browser; nothing is sent to a server. Use the buttons below to download a JSON copy or print the assessment and choose Save as PDF.</p>
   </div>
 
   <section id="ontology-assessment" aria-labelledby="assessment-heading">
@@ -62,6 +98,7 @@
       <div id="process-list"></div>
       <div class="assessment-actions">
         <button id="add-process" type="button">Add manual activity</button>
+        <button id="print-assessment" type="button" disabled>Save as PDF</button>
         <button id="download-assessment" type="button" disabled>Download assessment JSON</button>
       </div>
       <p id="assessment-summary" aria-live="polite"></p>

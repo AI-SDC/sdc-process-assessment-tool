@@ -75,3 +75,16 @@ test("an edited pre-populated answer is kept when revisiting the category", asyn
   assert.equal(doc.querySelector(`[data-check-key="Leak::Review"]`).value, "not_applicable");
   assert.match(doc.querySelector(".prefill-notice").textContent, /Alpha/);
 });
+
+test("the summary can be printed as PDF while keeping the JSON download", async () => {
+  const window = await openWizard();
+  let printCalls = 0;
+  window.print = () => { printCalls += 1; };
+  click(window, "[data-next]");
+  click(window, "[data-summary]");
+
+  assert.ok(window.document.querySelector("[data-print]"));
+  assert.ok(window.document.querySelector("[data-download]"));
+  click(window, "[data-print]");
+  assert.equal(printCalls, 1);
+});

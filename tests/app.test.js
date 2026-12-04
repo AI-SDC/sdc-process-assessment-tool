@@ -60,3 +60,19 @@ test("changing a pre-populated answer requires a justification", async () => {
   setValue(window, second.querySelector("[data-justification-id]"), "Local policy", "input");
   assert.equal(error.hidden, true);
 });
+
+test("the assessment can be printed as PDF while keeping the JSON download", async () => {
+  const window = await openApp();
+  let printCalls = 0;
+  window.print = () => { printCalls += 1; };
+  const printButton = window.document.querySelector("#print-assessment");
+  assert.equal(printButton.disabled, false);
+  assert.ok(window.document.querySelector("#download-assessment"));
+
+  click(window, "[data-remove-process]");
+  assert.equal(printButton.disabled, true);
+  click(window, "#add-process");
+  assert.equal(printButton.disabled, false);
+  click(window, "#print-assessment");
+  assert.equal(printCalls, 1);
+});

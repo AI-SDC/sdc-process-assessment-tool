@@ -28,6 +28,8 @@ def main() -> None:
     """Generate the single-file HTML pages."""
     DIST.mkdir(exist_ok=True)
     (DIST / "index.html").write_text((SRC / "index.html").read_text("utf-8"), "utf-8")
+    for logo in ("logo_SACRO.png", "logo_SDC_REBOOT.png"):
+        (DIST / logo).write_bytes((SRC / logo).read_bytes())
     ontology = inline_script("ontology.js")
     for template, script, output in PAGES:
         html = (SRC / template).read_text("utf-8")

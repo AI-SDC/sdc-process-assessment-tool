@@ -29,7 +29,7 @@ Pages therefore need network access to that URL when opened, and always reflect 
 python build.py
 ```
 
-This inlines `src/*.js` into the templates and writes the pages to `dist/`. Rebuild after editing anything in `src/`.
+This inlines `src/*.js` into the templates, copies the supporting-organisation logos, and writes the pages to `dist/`. Rebuild after editing anything in `src/`.
 
 ## Deployment and feedback
 

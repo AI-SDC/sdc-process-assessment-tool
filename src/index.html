@@ -7,12 +7,35 @@
 <style>
   body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 0; }
   main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-  @media (prefers-color-scheme: dark) { body { background: #16181c; color: #e8e8e8; } a { color: #6ea8fe; } }
+  .brand-header { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-bottom: 1rem; }
+  .brand-header h1 { margin: 0; }
+  .supporting-organisations { flex: 0 0 auto; }
+  .supporting-organisations p { font-size: 0.8rem; margin: 0 0 0.25rem; }
+  .supporting-logos { display: flex; align-items: center; gap: 0.75rem; }
+  .supporting-logos img { width: 5rem; height: 4.25rem; object-fit: contain; }
+  @media (max-width: 36rem) {
+    .brand-header { align-items: flex-start; flex-direction: column; gap: 0.5rem; }
+    .supporting-logos img { height: 3.75rem; }
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #16181c; color: #e8e8e8; }
+    a { color: #6ea8fe; }
+    .supporting-logos img { background: #fff; border-radius: 0.25rem; padding: 0.25rem; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>SDC process assessment tool</h1>
+  <header class="brand-header">
+    <h1>SDC process assessment tool</h1>
+    <div class="supporting-organisations">
+      <p>Supported by</p>
+      <div class="supporting-logos">
+        <img src="logo_SACRO.png" alt="SACRO logo">
+        <img src="logo_SDC_REBOOT.png" alt="SDC Reboot Community logo">
+      </div>
+    </div>
+  </header>
   <p>Help Trusted Research Environments assess whether their manual output-checking processes are compatible with the
   <a href="https://www.w3id.org/statbarnsdc">StatBarn SDC ontology</a>. These are guides for human assessment, not certifications. Entries stay in your browser.</p>
   <ul>
