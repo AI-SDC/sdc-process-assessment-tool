@@ -2,6 +2,8 @@
 
 Simple web-page for Trusted Research Environments to assess their manual output checking processes for compatibility with the statbarnsdc ontology
 
+Access it [here](https://ai-sdc.github.io/sdc-process-assessment-tool/)
+
 ## Pages
 
 Two self-contained pages (no server needed; all entries stay in the browser):
