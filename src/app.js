@@ -9,6 +9,7 @@
   const content = document.getElementById("assessment-content");
   const processList = document.getElementById("process-list");
   const addButton = document.getElementById("add-process");
+  const printButton = document.getElementById("print-assessment");
   const downloadButton = document.getElementById("download-assessment");
   const summary = document.getElementById("assessment-summary");
   const data = {};
@@ -187,6 +188,7 @@
       else counts.incomplete += 1;
     }
     summary.textContent = `${processes.length} activities: ${counts.reviewed} with responses recorded, ${counts.gaps} with potential gaps, ${counts.incomplete} incomplete or requiring manual review.`;
+    printButton.disabled = processes.length === 0;
     downloadButton.disabled = processes.length === 0;
   };
 
@@ -302,6 +304,7 @@
     render();
     processList.lastElementChild?.querySelector("[data-activity]")?.focus();
   });
+  printButton.addEventListener("click", () => window.print());
   downloadButton.addEventListener("click", download);
 
   const start = () => {

@@ -120,7 +120,7 @@
       <li>if it does, see the <strong>risks</strong> the ontology associates with it, and the <strong>checks</strong> that assess whether each risk is present;</li>
       <li>record whether your process performs each check.</li>
     </ol>
-    <p>You can go back at any time, and a summary at the end shows gaps and unanswered categories.</p>
+    <p>You can go back at any time, and a summary at the end shows gaps and unanswered categories. From the summary, you can download a JSON copy or print it and choose Save as PDF.</p>
     <div class="notice"><p>This is a guide for human assessment, not a certification or safety decision.
     Ontology links describe potential relationships and may not cover every local risk or procedure.
     The ontology is read from <a href="${escapeHtml(SDCOntology.ONTOLOGY_URL)}">${escapeHtml(SDCOntology.ONTOLOGY_URL)}</a> when the page opens.
@@ -220,6 +220,7 @@
       ${sections || "<p>No categories have been marked as applying to your process yet.</p>"}
       <div class="nav">
         <button type="button" data-back>Back</button>
+        <button type="button" data-print>Save as PDF</button>
         <button type="button" data-download class="primary">Download assessment JSON</button>
       </div>`;
   };
@@ -284,6 +285,7 @@
     else if (t.matches("[data-summary]")) go(summaryStep);
     else if (t.matches("[data-goto]")) go(Number(t.dataset.goto));
     else if (t.matches("[data-download]")) download();
+    else if (t.matches("[data-print]")) window.print();
   });
 
   const refreshJustification = (container, saved) => {

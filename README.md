@@ -2,6 +2,8 @@
 
 Simple web-page for Trusted Research Environments to assess their manual output checking processes for compatibility with the statbarnsdc ontology
 
+Access it [here](https://ai-sdc.github.io/sdc-process-assessment-tool/)
+
 ## Pages
 
 Two self-contained pages (no server needed; all entries stay in the browser):
@@ -29,7 +31,7 @@ Pages therefore need network access to that URL when opened, and always reflect 
 python build.py
 ```
 
-This inlines `src/*.js` into the templates and writes the pages to `dist/`. Rebuild after editing anything in `src/`.
+This inlines `src/*.js` into the templates, copies the supporting-organisation logos, and writes the pages to `dist/`. Rebuild after editing anything in `src/`.
 
 ## Deployment and feedback
 
@@ -38,3 +40,12 @@ This inlines `src/*.js` into the templates and writes the pages to `dist/`. Rebu
 <https://ai-sdc.github.io/sdc-process-assessment-tool/>, with `index.html` linking both pages. `dist/` is generated and not committed.
 
 Each page links to a feedback issue form (`.github/ISSUE_TEMPLATE/feedback.yml`).
+
+## Tests
+
+```
+npm ci
+npm test
+```
+
+The tests run in jsdom against the scripts in `src/` and also run in GitHub Actions on every push to `main` and on pull requests (`.github/workflows/tests.yml`).
